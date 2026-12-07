@@ -112,7 +112,7 @@
     /* ── VISITORS PANEL ── */
     .visitors-panel {
       position: absolute;
-      top: 16px;
+      top: 56px;
       right: 16px;
       bottom: auto;
       left: auto;
@@ -502,7 +502,7 @@
       <button id="btn-visitors" onclick="toggleVisitorsDrawer()">
            Visiteurs <span id="header-visitors-count">(0)</span>
         </button>
-        <span class="poll-badge">↻ 5s</span>
+        <span class="poll-badge">↻ 10s</span>
         <span id="status-text">En attente…</span>
       </div>
     </header>
@@ -572,8 +572,6 @@
     </div>
   </div>
 
-</div>
-
 <script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
 <script>
   const JSONBIN_BIN_ID  = '69dd06c3856a6821892c67e7';
@@ -604,6 +602,14 @@
 
   function isMobile() {
     return window.innerWidth < 768;
+  }
+
+  // Retire définitivement le voile de chargement plein écran.
+  function dismissWaiting() {
+    const w = document.getElementById('waiting');
+    if (w && !w.classList.contains('gone')) {
+      w.classList.add('gone');
+    }
   }
 
   function toggleLayerMenu() {
@@ -848,6 +854,21 @@
         `https://api.jsonbin.io/v3/b/${JSONBIN_BIN_ID}/latest`,
         { headers: { 'X-Master-Key': JSONBIN_API_KEY } }
       );
+
+      // Dès la 1ʳᵉ réponse, on retire le voile plein écran pour ne jamais
+      // bloquer la carte (bug « la carte ne charge pas »).
+      dismissWaiting();
+
+      // Surface explicite des erreurs API (429 = quota, 403 = clé/bin, 5xx…)
+      if (!res.ok) {
+        const label = res.status === 429
+          ? 'Quota API atteint (429)'
+          : `Erreur API (${res.status})`;
+        document.getElementById('status-text').textContent = label;
+        console.error('JSONBin a répondu', res.status, res.statusText);
+        return;
+      }
+
       const json = await res.json();
       let freshVisits = [];
       if (Array.isArray(json.record)) {
@@ -861,11 +882,7 @@
       document.getElementById('header-visitors-count').textContent = `(${freshVisits.length})`;
       document.getElementById('panel-visitors-count').textContent = `(${freshVisits.length})`;
       document.getElementById('status-text').textContent = freshVisits.length > 0 ? 'Actif ✓' : 'En attente…';
-
-      if (!hasInitialData && freshVisits.length > 0) {
-        document.getElementById('waiting').classList.add('gone');
-        hasInitialData = true;
-      }
+      hasInitialData = true;
 
       const updatedVisits = freshVisits;
       updatedVisits.forEach((visit, idx) => {
@@ -918,6 +935,7 @@
       }
       updatePanelVisibility();
     } catch (err) {
+      dismissWaiting();
       document.getElementById('status-text').textContent = 'Erreur réseau';
       console.error('Fetch error:', err);
     }
@@ -931,7 +949,7 @@
   });
 
   fetchVisits();
-  setInterval(fetchVisits, 5000);
+  setInterval(fetchVisits, 10000);
 </script>
 </body>
 </html>

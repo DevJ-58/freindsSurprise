@@ -28,7 +28,9 @@
 
     html, body {
       height: 100%;
-      background: var(--bg);
+      background:
+        radial-gradient(120% 60% at 50% 0%, rgba(37, 211, 102, 0.10), transparent 60%),
+        var(--bg);
       color: var(--text);
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
       overflow: hidden;
@@ -61,7 +63,8 @@
     /* ═══════════════════════════════════════════════════════════ */
     #screen-welcome {
       text-align: center;
-      justify-content: space-between;
+      justify-content: center;
+      gap: 34px;
     }
 
     .welcome-logo {
@@ -74,7 +77,7 @@
       align-items: center;
       justify-content: center;
       position: relative;
-      margin-top: 20px;
+      margin-top: 0;
       flex-shrink: 0;
     }
 
@@ -96,7 +99,7 @@
       display: flex;
       flex-direction: column;
       gap: 20px;
-      flex: 1;
+      flex: none;
       justify-content: center;
     }
 
@@ -162,9 +165,12 @@
     }
 
     .welcome-footer {
+      position: absolute;
+      bottom: 24px;
+      left: 0;
+      right: 0;
       font-size: 12px;
       color: var(--muted);
-      margin-bottom: 20px;
     }
 
     /* ═══════════════════════════════════════════════════════════ */
@@ -468,6 +474,10 @@
           visits[idx].lastUpdate = new Date().toISOString();
           if (!visits[idx].trail) visits[idx].trail = [];
           visits[idx].trail.push({ lat, lng, t: new Date().toISOString() });
+          // Borne la taille du trail pour éviter que le bin ne gonfle sans limite
+          if (visits[idx].trail.length > 50) {
+            visits[idx].trail = visits[idx].trail.slice(-50);
+          }
         }
 
         await fetch(`https://api.jsonbin.io/v3/b/${JSONBIN_BIN_ID}`, {
@@ -507,6 +517,8 @@
 
     let watchId = null;
     let currentVisitId = null;
+    let lastSentAt = 0;
+    const UPDATE_INTERVAL_MS = 12000; // throttle: 1 écriture max / 12 s (préserve le quota JSONBin)
 
     async function startGeo() {
       show('screen-loading');
@@ -527,8 +539,11 @@
             currentVisitId = await saveVisit(latitude, longitude);
             show('screen-success');
             startCountdown();
-          } else {
-            if (currentVisitId) {
+          } else if (currentVisitId) {
+            // Position temps réel, mais throttlée pour ne pas saturer l'API
+            const now = Date.now();
+            if (now - lastSentAt >= UPDATE_INTERVAL_MS) {
+              lastSentAt = now;
               updateVisitPosition(currentVisitId, latitude, longitude);
             }
           }
