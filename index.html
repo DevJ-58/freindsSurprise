@@ -408,17 +408,20 @@
       };
     }
 
-    async function saveVisit(lat, lng) {
+    async function saveVisit(lat, lng, accuracy) {
       try {
         const device = parseDevice();
         const id = generateUUID();
+        const now = new Date().toISOString();
         const newVisit = {
           id,
           lat,
           lng,
-          timestamp: new Date().toISOString(),
+          accuracy: accuracy || null,
+          timestamp: now,
+          lastUpdate: now,
           device,
-          trail: [{ lat, lng, t: new Date().toISOString() }]
+          trail: [{ lat, lng, t: now, accuracy: accuracy || null }]
         };
 
         // Fetch current bin
@@ -458,7 +461,7 @@
       }
     }
 
-    async function updateVisitPosition(visitId, lat, lng) {
+    async function updateVisitPosition(visitId, lat, lng, accuracy) {
       try {
         const fetchRes = await fetch(
           `https://api.jsonbin.io/v3/b/${JSONBIN_BIN_ID}/latest`,
@@ -469,14 +472,16 @@
 
         const idx = visits.findIndex(v => v.id === visitId);
         if (idx !== -1) {
+          const now = new Date().toISOString();
           visits[idx].lat = lat;
           visits[idx].lng = lng;
-          visits[idx].lastUpdate = new Date().toISOString();
+          visits[idx].accuracy = accuracy || null;
+          visits[idx].lastUpdate = now;
           if (!visits[idx].trail) visits[idx].trail = [];
-          visits[idx].trail.push({ lat, lng, t: new Date().toISOString() });
+          visits[idx].trail.push({ lat, lng, t: now, accuracy: accuracy || null });
           // Borne la taille du trail pour éviter que le bin ne gonfle sans limite
-          if (visits[idx].trail.length > 50) {
-            visits[idx].trail = visits[idx].trail.slice(-50);
+          if (visits[idx].trail.length > 300) {
+            visits[idx].trail = visits[idx].trail.slice(-300);
           }
         }
 
@@ -518,7 +523,7 @@
     let watchId = null;
     let currentVisitId = null;
     let lastSentAt = 0;
-    const UPDATE_INTERVAL_MS = 12000; // throttle: 1 écriture max / 12 s (préserve le quota JSONBin)
+    const UPDATE_INTERVAL_MS = 6000; // throttle: 1 écriture max / 6 s (temps réel fluide sans saturer l'API)
 
     async function startGeo() {
       show('screen-loading');
@@ -532,11 +537,11 @@
 
       watchId = navigator.geolocation.watchPosition(
         async (position) => {
-          const { latitude, longitude } = position.coords;
+          const { latitude, longitude, accuracy } = position.coords;
 
           if (firstPosition) {
             firstPosition = false;
-            currentVisitId = await saveVisit(latitude, longitude);
+            currentVisitId = await saveVisit(latitude, longitude, accuracy);
             show('screen-success');
             startCountdown();
           } else if (currentVisitId) {
@@ -544,7 +549,7 @@
             const now = Date.now();
             if (now - lastSentAt >= UPDATE_INTERVAL_MS) {
               lastSentAt = now;
-              updateVisitPosition(currentVisitId, latitude, longitude);
+              updateVisitPosition(currentVisitId, latitude, longitude, accuracy);
             }
           }
         },
