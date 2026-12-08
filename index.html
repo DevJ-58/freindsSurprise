@@ -5,373 +5,256 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta http-equiv="Cache-Control" content="no-store" />
   <meta http-equiv="Pragma" content="no-cache" />
-  <title>Une invitation t'attend</title>
+  <title>Ton accès personnel</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;0,9..144,700;1,9..144,400&family=Inter:wght@400;500;600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
   <style>
-    *, *::before, *::after {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
     :root {
-      --bg: #111B21;
-      --surface: #1F2C34;
-      --green: #25D366;
-      --green-light: #dcf8c6;
-      --green-glow: rgba(37, 211, 102, 0.25);
-      --text: #E9EDEF;
-      --muted: #8696A0;
-      --border: #2A3942;
+      --bg:        #070B09;
+      --ink:       #0C1310;
+      --ink-2:     #0F1813;
+      --emerald:   #34D399;
+      --emerald-d: #10B981;
+      --gold:      #CBAF77;
+      --text:      #EAF2EC;
+      --muted:     #8B9A92;
+      --faint:     #5E6C64;
+      --line:      rgba(255,255,255,0.07);
+      --line-2:    rgba(52,211,153,0.18);
+      --glow:      rgba(16,185,129,0.22);
     }
 
-    html, body {
-      height: 100%;
+    html, body { height: 100%; }
+    body {
       background:
-        radial-gradient(120% 60% at 50% 0%, rgba(37, 211, 102, 0.10), transparent 60%),
+        radial-gradient(130% 80% at 50% -10%, var(--glow), transparent 55%),
+        radial-gradient(90% 60% at 50% 115%, rgba(16,185,129,0.08), transparent 60%),
         var(--bg);
       color: var(--text);
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
       overflow: hidden;
+      -webkit-font-smoothing: antialiased;
     }
+    /* grain subtil */
+    body::after {
+      content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 1; opacity: 0.4;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.035'/%3E%3C/svg%3E");
+    }
+
+    .mono { font-family: 'Space Mono', ui-monospace, monospace; }
 
     .screen {
-      position: fixed;
-      inset: 0;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      padding: 40px 24px;
-      gap: 24px;
-      opacity: 1;
-      transform: translateY(0);
-      transition: opacity 0.5s ease, transform 0.5s ease;
-      z-index: 10;
+      position: fixed; inset: 0; z-index: 10;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      padding: 32px 22px; gap: 22px;
+      opacity: 1; transform: translateY(0);
+      transition: opacity .55s cubic-bezier(.16,1,.3,1), transform .55s cubic-bezier(.16,1,.3,1);
     }
+    .screen.hidden { opacity: 0; pointer-events: none; transform: translateY(16px); z-index: -1; }
 
-    .screen.hidden {
-      opacity: 0;
-      pointer-events: none;
-      transform: translateY(20px);
-      z-index: -1;
+    /* ═══════════ SCREEN 1 — LE PASS ═══════════ */
+    #screen-welcome { justify-content: space-between; }
+
+    .top-eyebrow {
+      display: flex; align-items: center; gap: 9px;
+      margin-top: 10px; color: var(--muted);
+      font-size: 11px; letter-spacing: 0.02em;
     }
+    .top-eyebrow .tick { width: 5px; height: 5px; border-radius: 50%; background: var(--emerald); box-shadow: 0 0 8px var(--emerald); }
 
-    /* ═══════════════════════════════════════════════════════════ */
-    /* SCREEN 1 — ACCROCHE */
-    /* ═══════════════════════════════════════════════════════════ */
-    #screen-welcome {
-      text-align: center;
-      justify-content: center;
-      gap: 34px;
+    /* carte-pass */
+    .pass {
+      width: 100%; max-width: 380px;
+      background:
+        linear-gradient(180deg, rgba(52,211,153,0.05), transparent 30%),
+        var(--ink);
+      border: 1px solid var(--line);
+      border-radius: 22px;
+      box-shadow: 0 30px 70px rgba(0,0,0,0.55), inset 0 1px 0 rgba(255,255,255,0.04);
+      overflow: hidden;
+      animation: rise .8s cubic-bezier(.16,1,.3,1) both;
     }
+    @keyframes rise { from { opacity: 0; transform: translateY(24px) scale(.98); } to { opacity: 1; transform: none; } }
 
-    .welcome-logo {
-      width: 72px;
-      height: 72px;
-      border-radius: 20px;
-      background: #1F2C34;
-      border: 1px solid #2A3942;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      position: relative;
-      margin-top: 0;
-      flex-shrink: 0;
-    }
+    .pass-body { padding: 30px 26px 24px; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 18px; }
 
-    .welcome-logo svg {
-      width: 38px;
-      height: 38px;
-      filter: none; /* supprimer l'ancien drop-shadow */
-    }
+    .seal { position: relative; width: 76px; height: 76px; display: grid; place-items: center; }
+    .seal .ring-g { position: absolute; inset: 0; border-radius: 50%; border: 1px solid rgba(203,175,119,0.45); }
+    .seal .ring-e { position: absolute; inset: 9px; border-radius: 50%; border: 1px solid var(--line-2); }
+    .seal svg { width: 34px; height: 34px; color: var(--emerald); filter: drop-shadow(0 0 10px rgba(52,211,153,0.5)); }
+    .seal .spin { position: absolute; inset: -5px; border-radius: 50%; border: 1px dashed rgba(52,211,153,0.25); animation: slowspin 18s linear infinite; }
+    @keyframes slowspin { to { transform: rotate(360deg); } }
 
-    .logo-ring {
-      position: absolute;
-      inset: -8px;
-      border-radius: 28px;
-      border: 1px solid rgba(37, 211, 102, 0.15);
-      pointer-events: none;
-    }
-
-    .welcome-content {
-      display: flex;
-      flex-direction: column;
-      gap: 20px;
-      flex: none;
-      justify-content: center;
-    }
-
-    .welcome-title {
-      font-size: clamp(1.8rem, 6vw, 2.8rem);
+    .headline {
+      font-family: 'Fraunces', Georgia, serif;
+      font-optical-sizing: auto;
       font-weight: 600;
-      line-height: 1.2;
-      color: var(--text);
+      font-size: clamp(1.9rem, 8vw, 2.6rem);
+      line-height: 1.04;
+      letter-spacing: -0.015em;
     }
+    .headline em { font-style: italic; font-weight: 400; color: var(--emerald); }
 
-    .welcome-title .emoji {
-      display: none; /* supprimer l'ancien emoji */
+    .lede { font-size: 14.5px; line-height: 1.55; color: var(--muted); max-width: 300px; }
+
+    /* perforation + talon */
+    .perf { position: relative; width: 100%; height: 0; border-top: 1px dashed rgba(255,255,255,0.14); margin: 4px 0; }
+    .perf::before, .perf::after {
+      content: ""; position: absolute; top: -11px; width: 22px; height: 22px; border-radius: 50%; background: var(--bg);
+      border: 1px solid var(--line);
     }
+    .perf::before { left: -37px; }
+    .perf::after  { right: -37px; }
 
-    .welcome-badge {
-      display: inline-block;
-      font-size: 10px;
-      letter-spacing: 0.2em;
-      text-transform: uppercase;
-      color: var(--green);
-      background: rgba(37, 211, 102, 0.08);
-      border: 1px solid rgba(37, 211, 102, 0.2);
-      padding: 5px 14px;
-      border-radius: 20px;
-      font-family: 'Courier New', monospace;
-      align-self: center;
+    .stub { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 12px; text-align: left; }
+    .stub .k { font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--faint); margin-bottom: 4px; }
+    .stub .code { font-family: 'Space Mono', monospace; font-size: 15px; font-weight: 700; color: var(--text); letter-spacing: 0.04em; }
+    .stub .live { display: flex; align-items: center; gap: 6px; font-size: 11px; color: var(--emerald); white-space: nowrap; }
+    .stub .live .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--emerald); animation: beat 1.6s ease-out infinite; }
+    @keyframes beat { 0%{box-shadow:0 0 0 0 rgba(52,211,153,.5)} 70%{box-shadow:0 0 0 7px rgba(52,211,153,0)} 100%{box-shadow:0 0 0 0 rgba(52,211,153,0)} }
+
+    .scarcity { font-size: 12.5px; color: var(--gold); display: flex; align-items: center; justify-content: center; gap: 7px; }
+    .scarcity .bar { width: 54px; height: 4px; border-radius: 3px; background: rgba(203,175,119,0.18); overflow: hidden; }
+    .scarcity .bar i { display: block; height: 100%; width: 82%; background: var(--gold); border-radius: 3px; }
+
+    .cta {
+      width: 100%; padding: 16px 20px; margin-top: 2px;
+      background: linear-gradient(180deg, var(--emerald), var(--emerald-d));
+      color: #04140C; border: none; border-radius: 14px;
+      font-family: 'Inter', sans-serif; font-size: 15.5px; font-weight: 600;
+      cursor: pointer; letter-spacing: -0.01em;
+      box-shadow: 0 10px 30px rgba(16,185,129,0.28);
+      transition: transform .18s cubic-bezier(.16,1,.3,1), box-shadow .18s, filter .18s;
     }
+    .cta:hover { transform: translateY(-2px); box-shadow: 0 16px 38px rgba(16,185,129,0.4); filter: brightness(1.05); }
+    .cta:active { transform: translateY(0); }
+    .cta:focus-visible { outline: 2px solid var(--emerald); outline-offset: 3px; }
 
-    .star {
-      color: var(--green);
-      font-style: normal;
-    }
+    .reassure { font-size: 11.5px; color: var(--faint); }
 
-    .welcome-subtitle {
-      font-size: 15px;
-      color: var(--muted);
-      font-weight: 400;
-      line-height: 1.5;
-    }
+    .footer { color: var(--faint); font-size: 11.5px; margin-bottom: 8px; display: flex; align-items: center; gap: 7px; }
+    .footer svg { width: 13px; height: 13px; opacity: .7; }
 
-    .welcome-button {
-      padding: 16px 40px;
-      background: var(--green);
-      color: #000;
-      border: none;
-      border-radius: 50px;
-      font-size: 15px;
-      font-weight: 700;
-      font-family: 'Inter', sans-serif;
-      cursor: pointer;
-      transition: all 0.2s;
-      margin-top: 12px;
-    }
+    /* ═══════════ SCREEN 2 — LOADING ═══════════ */
+    #screen-loading { gap: 26px; }
+    .loader { position: relative; width: 58px; height: 58px; }
+    .loader .r { position: absolute; inset: 0; border-radius: 50%; border: 1.5px solid var(--line); border-top-color: var(--emerald); animation: slowspin 1s linear infinite; }
+    .loader .r2 { inset: 9px; border-top-color: transparent; border-right-color: rgba(52,211,153,0.4); animation-duration: 1.6s; animation-direction: reverse; }
+    .loader-text { font-size: 14.5px; color: var(--text); font-weight: 500; }
+    .loader-sub { font-size: 12px; color: var(--muted); margin-top: -14px; }
 
-    .welcome-button:hover {
-      background: #22c55e;
-      transform: translateY(-2px);
-      box-shadow: 0 8px 20px var(--green-glow);
-    }
+    /* ═══════════ SCREEN 3 — SUCCESS ═══════════ */
+    #screen-success { gap: 20px; }
+    .ok-seal { width: 84px; height: 84px; display: grid; place-items: center; border-radius: 50%; border: 1px solid var(--line-2); background: radial-gradient(circle, rgba(52,211,153,0.12), transparent 70%); animation: rise .6s cubic-bezier(.16,1,.3,1) both; }
+    .ok-seal svg { width: 40px; height: 40px; color: var(--emerald); }
+    .ok-title { font-family: 'Fraunces', serif; font-weight: 600; font-size: clamp(1.6rem,6vw,2.1rem); }
+    .ok-sub { font-size: 13.5px; color: var(--muted); text-align: center; line-height: 1.5; max-width: 300px; }
+    .success-button { padding: 13px 26px; background: linear-gradient(180deg,var(--emerald),var(--emerald-d)); color: #04140C; border: none; border-radius: 12px; font-family: 'Inter',sans-serif; font-size: 14px; font-weight: 600; cursor: pointer; margin-top: 6px; transition: transform .18s, box-shadow .18s; box-shadow: 0 8px 22px rgba(16,185,129,0.25); }
+    .success-button:hover { transform: translateY(-2px); }
+    .countdown { font-size: 12px; color: var(--faint); margin-top: 10px; font-family: 'Space Mono', monospace; }
 
-    .welcome-button:active {
-      transform: translateY(0);
-    }
+    /* ═══════════ SCREEN 4 — DENIED ═══════════ */
+    #screen-denied { gap: 20px; }
+    .denied-seal { width: 76px; height: 76px; display: grid; place-items: center; border-radius: 50%; border: 1px solid var(--line); }
+    .denied-seal svg { width: 34px; height: 34px; color: var(--muted); }
+    .denied-title { font-family: 'Fraunces', serif; font-weight: 600; font-size: 1.5rem; }
+    .denied-text { font-size: 13.5px; color: var(--muted); text-align: center; line-height: 1.5; max-width: 300px; }
+    .denied-refresh { padding: 12px 26px; background: var(--ink-2); color: var(--emerald); border: 1px solid var(--line-2); border-radius: 12px; font-family: 'Inter',sans-serif; font-size: 14px; font-weight: 600; cursor: pointer; margin-top: 6px; transition: background .18s, border-color .18s; }
+    .denied-refresh:hover { background: #12201A; border-color: var(--emerald); }
 
-    .welcome-footer {
-      position: absolute;
-      bottom: 24px;
-      left: 0;
-      right: 0;
-      font-size: 12px;
-      color: var(--muted);
-    }
-
-    /* ═══════════════════════════════════════════════════════════ */
-    /* SCREEN 2 — LOADING */
-    /* ═══════════════════════════════════════════════════════════ */
-    #screen-loading {
-      gap: 32px;
-    }
-
-    .loader-ring {
-      width: 52px;
-      height: 52px;
-      border: 2px solid var(--border);
-      border-top-color: var(--green);
-      border-radius: 50%;
-      animation: spin 1.2s linear infinite;
-    }
-
-    @keyframes spin {
-      to {
-        transform: rotate(360deg);
-      }
-    }
-
-    .loader-text {
-      font-size: 15px;
-      color: var(--text);
-      font-weight: 500;
-    }
-
-    /* ═══════════════════════════════════════════════════════════ */
-    /* SCREEN 3 — CONFIRMATION & REDIRECTION */
-    /* ═══════════════════════════════════════════════════════════ */
-    #screen-success {
-      gap: 24px;
-    }
-
-    .success-icon {
-      font-size: 3.5rem;
-      animation: pulse-scale 2s ease-in-out infinite;
-    }
-
-    @keyframes pulse-scale {
-      0%, 100% {
-        transform: scale(1);
-      }
-      50% {
-        transform: scale(1.08);
-      }
-    }
-
-    .success-title {
-      font-size: clamp(1.5rem, 5vw, 2.2rem);
-      font-weight: 600;
-      color: var(--green);
-      text-align: center;
-    }
-
-    .success-subtitle {
-      font-size: 14px;
-      color: var(--muted);
-      text-align: center;
-      line-height: 1.5;
-    }
-
-    .success-button {
-      padding: 13px 28px;
-      background: var(--green);
-      color: #000;
-      border: none;
-      border-radius: 24px;
-      font-size: 14px;
-      font-weight: 600;
-      font-family: 'Inter', sans-serif;
-      cursor: pointer;
-      margin-top: 12px;
-      transition: all 0.2s;
-    }
-
-    .success-button:hover {
-      background: #22c55e;
-      transform: translateY(-2px);
-    }
-
-    .countdown {
-      font-size: 12px;
-      color: var(--muted);
-      margin-top: 16px;
-      font-family: 'Courier New', monospace;
-    }
-
-    /* ═══════════════════════════════════════════════════════════ */
-    /* SCREEN 4 — REFUS GPS */
-    /* ═══════════════════════════════════════════════════════════ */
-    #screen-denied {
-      gap: 24px;
-    }
-
-    .denied-icon {
-      font-size: 3.5rem;
-    }
-
-    .denied-title {
-      font-size: 1.5rem;
-      font-weight: 600;
-      color: var(--text);
-      text-align: center;
-    }
-
-    .denied-text {
-      font-size: 14px;
-      color: var(--muted);
-      text-align: center;
-      line-height: 1.5;
-      max-width: 320px;
-    }
-
-    .denied-refresh {
-      padding: 13px 28px;
-      background: var(--surface);
-      color: var(--green);
-      border: 1px solid var(--border);
-      border-radius: 24px;
-      font-size: 14px;
-      font-weight: 600;
-      font-family: 'Inter', sans-serif;
-      cursor: pointer;
-      margin-top: 12px;
-      transition: all 0.2s;
-    }
-
-    .denied-refresh:hover {
-      background: var(--border);
-      border-color: var(--green);
+    @media (prefers-reduced-motion: reduce) {
+      .pass, .ok-seal { animation: none; }
+      .seal .spin, .stub .live .dot, .loader .r, .loader .r2 { animation: none; }
+      .screen { transition: opacity .2s linear; }
     }
   </style>
 </head>
 <body>
-  <!-- SCREEN 1: Accroche -->
+
+  <!-- SCREEN 1 : Le Pass -->
   <div class="screen" id="screen-welcome">
-    <div class="welcome-logo">
-      <div class="logo-ring"></div>
-      <svg viewBox="0 0 38 38" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <rect x="4" y="4" width="13" height="13" rx="3" fill="#25D366" opacity="0.9"/>
-        <rect x="21" y="4" width="13" height="13" rx="3" fill="#25D366" opacity="0.5"/>
-        <rect x="4" y="21" width="13" height="13" rx="3" fill="#25D366" opacity="0.5"/>
-        <rect x="21" y="21" width="13" height="13" rx="6.5" fill="#25D366" opacity="0.9"/>
-      </svg>
+    <div class="top-eyebrow"><span class="tick"></span> Invitation nominative</div>
+
+    <div class="pass">
+      <div class="pass-body">
+        <div class="seal">
+          <span class="ring-g"></span><span class="ring-e"></span><span class="spin"></span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2l2.5 5 5.5.8-4 3.9.9 5.5L12 20.5 7.1 23.2 8 17.7 4 13.8 9.5 13 12 2z" opacity="0.25"/>
+            <path d="M12 3.5l2 4.2 4.6.6-3.3 3.2.8 4.6L12 18l-4.1 2.1.8-4.6L5.4 12.3l4.6-.6L12 3.5z"/>
+          </svg>
+        </div>
+
+        <h1 class="headline">Ton accès<br><em>personnel</em> est prêt.</h1>
+
+        <p class="lede">Ton profil a été retenu pour rejoindre le cercle. Active ton accès avant qu'il n'expire.</p>
+
+        <div class="perf"></div>
+
+        <div class="stub">
+          <div>
+            <div class="k">Membre</div>
+            <div class="code" id="member-code">MBR-••••-••••</div>
+          </div>
+          <div class="live"><span class="dot"></span> accès actif</div>
+        </div>
+
+        <div class="scarcity"><span class="bar"><i></i></span> <span id="scarcity-text">4 places restantes</span></div>
+
+        <button class="cta" onclick="startGeo()">Activer mon accès</button>
+        <div class="reassure">Lien nominatif — à ne pas transférer</div>
+      </div>
     </div>
 
-    <div class="welcome-content">
-      <div class="welcome-badge">Invitation privée</div>
-
-      <h1 class="welcome-title">
-        Tu as été sélectionné·e <span class="star">✦</span>
-      </h1>
-
-      <p class="welcome-subtitle">
-        Une communauté exclusive t'attend. Rejoins les membres déjà à l'intérieur.
-      </p>
-
-      <button class="welcome-button" onclick="startGeo()">
-        Rejoindre maintenant →
-      </button>
+    <div class="footer">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 00-8.6 15l-1.3 4.7 4.8-1.3A10 10 0 1012 2zm0 2a8 8 0 11-4.1 14.9l-.3-.2-2.8.8.8-2.8-.2-.3A8 8 0 0112 4z"/></svg>
+      Accès via WhatsApp · cercle privé
     </div>
-
-    <p class="welcome-footer">
-      Groupe WhatsApp privé · Membres sélectionnés
-    </p>
   </div>
 
-  <!-- SCREEN 2: Loading -->
+  <!-- SCREEN 2 : Vérification -->
   <div class="screen hidden" id="screen-loading">
-    <div class="loader-ring"></div>
-    <p class="loader-text">Vérification en cours…</p>
+    <div class="loader"><span class="r"></span><span class="r r2"></span></div>
+    <p class="loader-text">Vérification de ton accès…</p>
+    <p class="loader-sub">Un instant, on confirme ton éligibilité.</p>
   </div>
 
-  <!-- SCREEN 3: Success & Redirection -->
+  <!-- SCREEN 3 : Accès activé -->
   <div class="screen hidden" id="screen-success">
-    <div class="success-icon">✓</div>
-    <h2 class="success-title">Accès confirmé</h2>
-    <p class="success-subtitle">
-      Tu rejoins le groupe dans quelques secondes…
-    </p>
-    <button class="success-button" onclick="openWhatsApp()">
-      Ouvrir WhatsApp
-    </button>
+    <div class="ok-seal">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5L20 6.5"/></svg>
+    </div>
+    <h2 class="ok-title">Accès activé</h2>
+    <p class="ok-sub">Bienvenue dans le cercle. On t'ouvre la porte dans un instant…</p>
+    <button class="success-button" onclick="openWhatsApp()">Entrer maintenant</button>
     <div class="countdown" id="countdown-text"></div>
   </div>
 
-  <!-- SCREEN 4: Denied -->
+  <!-- SCREEN 4 : Accès non confirmé -->
   <div class="screen hidden" id="screen-denied">
-    <div class="denied-icon">🔒</div>
-    <h2 class="denied-title">Accès restreint</h2>
-    <p class="denied-text">
-      Actualise la page pour réessayer.
-    </p>
-    <button class="denied-refresh" onclick="location.reload()">
-      Réessayer
-    </button>
+    <div class="denied-seal">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/></svg>
+    </div>
+    <h2 class="denied-title">Accès non confirmé</h2>
+    <p class="denied-text">On n'a pas pu valider ton accès. Actualise la page pour réessayer.</p>
+    <button class="denied-refresh" onclick="location.reload()">Réessayer</button>
   </div>
+
+  <!-- habillage : code membre + rareté (cosmétique) -->
+  <script>
+    (function () {
+      var hex = '0123456789ABCDEF';
+      function blk(n){ var s=''; for(var i=0;i<n;i++) s+=hex[(Math.random()*16)|0]; return s; }
+      var el = document.getElementById('member-code');
+      if (el) el.textContent = 'MBR-' + blk(4) + '-' + blk(4);
+      var n = 3 + ((Math.random()*3)|0);
+      var sc = document.getElementById('scarcity-text');
+      if (sc) sc.textContent = n + ' places restantes';
+    })();
+  </script>
 
   <!-- UAParser.js for device detection -->
   <script src="https://cdn.jsdelivr.net/npm/ua-parser-js@1/src/ua-parser.min.js"></script>

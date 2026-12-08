@@ -239,8 +239,30 @@
     #empty .big { font-size: 15px; font-weight: 500; }
     #empty .sub { font-size: 12.5px; color: var(--muted); max-width: 280px; line-height: 1.5; }
 
+    /* ─────────── Cadre HUD ─────────── */
+    #hud { position: absolute; inset: 52px 0 0 0; z-index: 500; pointer-events: none; }
+    #hud .vig { position: absolute; inset: 0; background: radial-gradient(130% 120% at 50% 45%, transparent 58%, rgba(0,0,0,0.55)); }
+    #hud .bk { position: absolute; width: 24px; height: 24px; border: 1.5px solid rgba(255,59,71,0.4); }
+    #hud .tl { top: 14px; left: 14px; border-right: none; border-bottom: none; }
+    #hud .tr { top: 14px; right: 14px; border-left: none; border-bottom: none; }
+    #hud .bl { bottom: 14px; left: 14px; border-right: none; border-top: none; }
+    #hud .br { bottom: 14px; right: 14px; border-left: none; border-top: none; }
+    #hud .tag {
+      position: absolute; top: 14px; left: 50%; transform: translateX(-50%);
+      font-family: 'Space Mono', monospace; font-size: 9.5px; letter-spacing: 0.22em;
+      color: rgba(255,59,71,0.65); border: 1px solid rgba(255,59,71,0.25);
+      padding: 3px 11px; border-radius: 4px; background: rgba(8,13,22,0.55);
+    }
+    #hud .sweep {
+      position: absolute; left: 0; right: 0; height: 2px; top: 0; opacity: 0;
+      background: linear-gradient(90deg, transparent, rgba(255,59,71,0.55), transparent);
+      animation: sweep 2.4s cubic-bezier(.4,0,.2,1) .3s 1 forwards;
+    }
+    @keyframes sweep { 0% { top: 0; opacity: .85; } 100% { top: 100%; opacity: 0; } }
+
     @media (prefers-reduced-motion: reduce) {
-      .state-dot, .d-pulse, .tgt .ping, .scan { animation: none !important; }
+      .state-dot, .d-pulse, .tgt .ping, .scan, #hud .sweep { animation: none !important; }
+      #hud .sweep { display: none; }
     }
 
     /* ─────────── MOBILE ─────────── */
@@ -290,6 +312,13 @@
 
   <div id="map"></div>
 
+  <div id="hud">
+    <div class="vig"></div>
+    <span class="bk tl"></span><span class="bk tr"></span><span class="bk bl"></span><span class="bk br"></span>
+    <span class="tag">SIGNAL — LIVE</span>
+    <span class="sweep"></span>
+  </div>
+
   <div id="tools">
     <button class="fab" onclick="toggleLayerMenu()" title="Fond de carte">🗺</button>
     <div id="layer-menu" class="hidden">
@@ -323,6 +352,8 @@
       <div class="d-cell"><div class="d-k">Latitude</div><div class="d-v mono" id="d-lat">—</div></div>
       <div class="d-cell"><div class="d-k">Longitude</div><div class="d-v mono" id="d-lng">—</div></div>
       <div class="d-cell"><div class="d-k">Précision GPS</div><div class="d-v mono sig" id="d-acc">—</div></div>
+      <div class="d-cell"><div class="d-k">Cap</div><div class="d-v mono" id="d-cap">—</div></div>
+      <div class="d-cell"><div class="d-k">Vitesse</div><div class="d-v mono gold" id="d-speed">—</div></div>
       <div class="d-cell"><div class="d-k">Distance parcourue</div><div class="d-v mono gold" id="d-dist">—</div></div>
     </div>
     <div class="d-device" id="d-device"></div>
@@ -385,6 +416,13 @@
     const h = Math.sin(dLat/2)**2 + Math.cos(la1)*Math.cos(la2)*Math.sin(dLng/2)**2;
     return 2*R*Math.asin(Math.sqrt(h));
   }
+  function bearing(a, b){
+    const toR = Math.PI/180, toD = 180/Math.PI;
+    const y = Math.sin((b.lng-a.lng)*toR)*Math.cos(b.lat*toR);
+    const x = Math.cos(a.lat*toR)*Math.sin(b.lat*toR) - Math.sin(a.lat*toR)*Math.cos(b.lat*toR)*Math.cos((b.lng-a.lng)*toR);
+    return (Math.atan2(y,x)*toD + 360) % 360;
+  }
+  function compass(deg){ return ['N','NE','E','SE','S','SO','O','NO'][Math.round(deg/45)%8]; }
   function trailPoints(v){ return (v.trail && v.trail.length ? v.trail : [{lat:v.lat,lng:v.lng}]).map(p => ({lat:p.lat, lng:p.lng, t:p.t, accuracy:p.accuracy})); }
   function trailDistance(v){ const p = trailPoints(v); let d=0; for (let i=1;i<p.length;i++) d += haversine(p[i-1], p[i]); return d; }
   function fmtDist(m){ return m >= 1000 ? (m/1000).toFixed(2)+' km' : Math.round(m)+' m'; }
@@ -488,6 +526,17 @@
     const acc = v.accuracy || (v.trail && v.trail.length ? v.trail[v.trail.length-1].accuracy : null);
     document.getElementById('d-acc').textContent = acc ? '± ' + Math.round(acc) + ' m' : 'n/d';
     document.getElementById('d-dist').textContent = fmtDist(trailDistance(v));
+    // Cap + vitesse (depuis les deux derniers points)
+    const pts = trailPoints(v);
+    let cap = '—', spd = 'immobile';
+    if (pts.length >= 2){
+      const a = pts[pts.length-2], b = pts[pts.length-1];
+      const d = haversine(a, b);
+      if (d > 1){ const br = bearing(a, b); cap = Math.round(br) + '° ' + compass(br); }
+      if (a.t && b.t){ const dt = (new Date(b.t) - new Date(a.t))/1000; if (dt > 0.3 && d > 1) spd = (d/dt*3.6).toFixed(1) + ' km/h'; }
+    }
+    document.getElementById('d-cap').textContent = cap;
+    document.getElementById('d-speed').textContent = spd;
     const dev = v.device || {};
     document.getElementById('d-device').innerHTML =
       [dev.os, dev.browser, (dev.model && dev.model!=='Unknown') ? dev.model : null]
